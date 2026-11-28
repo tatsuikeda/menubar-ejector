@@ -40,7 +40,7 @@ cd menubar-ejector
 ./build.sh
 ```
 
-`build.sh` compiles `EjectAll.swift`, assembles `EjectAll.app` (ad-hoc signed, no Dock icon), installs a LaunchAgent at `~/Library/LaunchAgents/com.tatsu.ejectall.plist`, and starts it. The eject icon shows up as soon as an external drive is mounted.
+`build.sh` compiles `EjectAll.swift` as a universal binary (native on Apple Silicon and Intel, Swift 6 strict concurrency), assembles `EjectAll.app` (ad-hoc signed, no Dock icon), installs a LaunchAgent at `~/Library/LaunchAgents/com.tatsu.ejectall.plist`, and starts it. The eject icon shows up as soon as an external drive is mounted.
 
 On first run macOS may ask permission to send notifications and to control Finder; approve both.
 

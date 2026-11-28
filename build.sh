@@ -9,9 +9,16 @@ MACOS="$APP/Contents/MacOS"
 LABEL="com.tatsu.ejectall"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 
-echo "Compiling..."
+echo "Compiling (universal: arm64 + x86_64)..."
 mkdir -p "$MACOS"
-swiftc -O "$DIR/EjectAll.swift" -o "$MACOS/EjectAll"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+for ARCH in arm64 x86_64; do
+    swiftc -O -swift-version 6 -default-isolation MainActor \
+        -target "$ARCH-apple-macos12.0" \
+        "$DIR/EjectAll.swift" -o "$TMP/EjectAll-$ARCH"
+done
+lipo -create "$TMP/EjectAll-arm64" "$TMP/EjectAll-x86_64" -output "$MACOS/EjectAll"
 
 cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -44,7 +51,8 @@ cat > "$PLIST" <<EOF
         <string>$MACOS/EjectAll</string>
     </array>
     <key>RunAtLoad</key><true/>
-    <key>KeepAlive</key><true/>
+    <!-- Relaunch after a crash, but let "Quit Ejector" actually quit (clean exit). -->
+    <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
 </dict>
 </plist>
 EOF
